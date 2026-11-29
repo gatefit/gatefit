@@ -36,12 +36,12 @@ Live clocks: see [docs/live-clock.md](live-clock.md) (`gatefit live`).
 - uses: actions/setup-node@v4
   with:
     node-version: "22"
-- uses: gatefit/gatefit@v0.8.0
+- uses: gatefit/gatefit@v0.9.0
   with:
     adapter: path/to/your-adapter.ts
 ```
 
-The Action wraps `gatefit run`. Adapter path is in *your* repo (example: `path/to/your-adapter.ts`). `uses: gatefit/gatefit@v0.8.0` runs this repo’s goldens, S1–S12 (17 goldens), including free S7–S12. Tag `v0.8.0` is cut. In this repo, dogfood `src/adapters/sqlite.ts`. Nested path `gatefit/gatefit/.github/actions/gatefit@v0.8.0` still works.
+The Action wraps `gatefit run`. Adapter path is in *your* repo (example: `path/to/your-adapter.ts`). `uses: gatefit/gatefit@v0.9.0` runs this repo’s goldens, S1–S12 (17 goldens), including free S7–S12. Tag `v0.8.0` is cut. In this repo, dogfood `src/adapters/sqlite.ts`. Nested path `gatefit/gatefit/.github/actions/gatefit@v0.9.0` still works.
 
 ## 4. Sanity
 
