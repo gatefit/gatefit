@@ -2,7 +2,7 @@
 
 Point Gatefit at the access table you already have. `--schema` is free. It does not read `GATEFIT_LICENSE_KEY` and it does not call Polar. The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. Chaos mode and those packs stay on `--adapter`.
 
-It ships in the next release. Run it from a checkout of this repository. From install to the first result: [onboarding.md](onboarding.md).
+It is in this repository since 0.9.0. Run it from a checkout of this repository. From install to the first result: [onboarding.md](onboarding.md).
 
 ## Mapping
 

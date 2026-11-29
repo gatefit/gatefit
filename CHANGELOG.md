@@ -4,10 +4,17 @@ All notable Gatefit changes are listed here. The version heading matches `packag
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-29
+
+0.9.0 adds `gatefit run --schema` (#57), `gatefit check-my-webhook` (#58), and the Prisma starter example (#59). The example pins Prisma 6.12.0. That is the newest stable Prisma release whose `npm audit --audit-level=high` reports no high or critical advisories. Prisma 6.13.0 through 7.10.1 still pull `effect` <= 3.22.0 (GHSA-7589-6fvf-x4pw). 6.19.3 also pulls `deepmerge-ts` < 8 (GHSA-ggr8-5vv4-36mx). `--schema` and `check-my-webhook` are free since 0.9.0. The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. This change does not publish the package and does not create the tag.
+
+### Added
+
+- `gatefit run --schema` maps an existing access table and runs S1–S12 (17 goldens). An omitted dedupe mapping is a finding and the run exits 0. A mapped dedupe table that is absent from the database is an error and the run exits 1. The mapping does not add or alter tables. It does not read `GATEFIT_LICENSE_KEY`. (#57)
+- `gatefit check-my-webhook` reads a Stripe webhook handler and prints possible missing safeguards. It is free, read-only, and offline. A line is a heuristic, not a verdict. (#58)
+- `examples/prisma-starter` is a sqlite `Subscription` model shaped like the boxyhq/saas-starter-kit table, plus a webhook handler. The example runs all 17 goldens via `--schema` and the scan reports the four expected possible gaps. Prisma is 6.12.0. (#59)
 - Site: `/contact` lists GitHub Issues, @gatefitio on X, dev@gatefit.io, and the Polar Checkout Link for $49 Indie License questions. The header or nav and the footer link to it, including `/status` and the docs.
-- Docs: npm `gatefit@0.8.0` and tag `v0.8.0` are the release. Scenario lists say S1–S12 (17 goldens). The $49 Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 stay free.
-- Onboarding: `docs/onboarding.md` and the Onboarding docs page. Install `gatefit@0.8.0`, run `gatefit init`, connect an access table, use a Stripe test-mode key, and read the first free-suite result.
-- Site docs name npm `gatefit@0.8.0` as the current release. They no longer say a feature is new in 0.6.0 or 0.7.0, or that an older release was the first to ship a suite.
+- Onboarding: `docs/onboarding.md` and the Onboarding docs page. Install the published package, run `gatefit init`, connect an access table, use a Stripe test-mode key, and read the first free-suite result.
 
 ## [0.8.0] - 2026-11-08
 

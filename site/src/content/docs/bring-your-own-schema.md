@@ -3,7 +3,7 @@ title: Bring your own schema
 description: Point Gatefit at the access table you already have. Free with the S1–S12 suite.
 ---
 
-Point Gatefit at the access table you already have. `--schema` is free and ships in the next release. npm `gatefit@0.8.0` is the current published package. `--schema` does not read `GATEFIT_LICENSE_KEY` and does not call Polar. The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. Chaos mode and those packs stay on `--adapter`.
+Point Gatefit at the access table you already have. `--schema` is free since 0.9.0. npm `gatefit@0.8.0` is the current published package. `--schema` does not read `GATEFIT_LICENSE_KEY` and does not call Polar. The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. Chaos mode and those packs stay on `--adapter`.
 
 From install to the first result: [Onboarding](/onboarding/).
 
