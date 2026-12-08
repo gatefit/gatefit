@@ -569,6 +569,32 @@ assert_h13_dist() {
   grep -q "location.replace('/#pricing')" site/dist/polar/index.html \
     || fail "built /polar/ does not redirect to /#pricing"
 }
+assert_h46_dist() {
+  if grep -R -n --include='*.html' 'gatefit@0.8.0' site/dist >/dev/null; then
+    fail "built dist still has gatefit@0.8.0 install strings"
+  fi
+  if grep -R -o -E --include='*.html' 'gatefit@[0-9]+\.[0-9]+\.[0-9]+' site/dist | grep -v -F "gatefit@${pkg_ver}" >/dev/null; then
+    fail "built dist has a gatefit@ pin other than ${pkg_ver}"
+  fi
+  [[ -f site/dist/sitemap.xml ]] || fail "built site missing sitemap.xml"
+  grep -q '<urlset' site/dist/sitemap.xml || fail "sitemap.xml is not a urlset"
+  grep -q '<lastmod>' site/dist/sitemap.xml || fail "sitemap.xml missing lastmod"
+  if grep -q '<sitemapindex' site/dist/sitemap.xml; then
+    fail "sitemap.xml is a sitemap index"
+  fi
+  grep -q 'https://gatefit.io/onboarding/' site/dist/sitemap.xml || fail "sitemap.xml missing /onboarding/"
+  grep -q 'https://gatefit.io/check-my-webhook/' site/dist/sitemap.xml || fail "sitemap.xml missing /check-my-webhook/"
+  grep -q 'https://gatefit.io/bring-your-own-schema/' site/dist/sitemap.xml || fail "sitemap.xml missing /bring-your-own-schema/"
+  [[ -f site/dist/robots.txt ]] || fail "built site missing robots.txt"
+  grep -q 'Sitemap: https://gatefit.io/sitemap.xml' site/dist/robots.txt || fail "robots.txt missing Sitemap line"
+  local html count
+  while IFS= read -r html; do
+    count="$(grep -o -E 'rel="canonical"|rel='"'"'canonical'"'"'' "$html" | wc -l | tr -d ' ')"
+    [[ "$count" == 1 ]] || fail "${html} canonical count is ${count}"
+    grep -q -E 'href="https://gatefit.io|href='"'"'https://gatefit.io' "$html" || fail "${html} canonical is not https://gatefit.io"
+  done < <(find site/dist -name '*.html' -type f ! -path '*/pagefind/*')
+  grep -q 'paid access in your database' site/dist/index.html || fail "landing missing the plain definition"
+}
 POLAR_CHECKOUT_URL='https://buy.polar.sh/polar_cl_biyvx7HYtN2u19tUJCCkIuGOc98uVv7IG3gcB04eIJ0'
 assert_no_polar_embed() {
   local html="$1"
@@ -655,6 +681,8 @@ ok "PUBLIC_POLAR_CHECKOUT_URL overrides the committed Checkout Link"
 build_polar_override ''
 assert_live_cta site/dist/index.html "$POLAR_CHECKOUT_URL"
 assert_h13_dist
+assert_h46_dist
+ok "built site canonical, sitemap.xml, and robots"
 if grep -R -n --exclude-dir=node_modules '/cursor/stores' scripts >/dev/null; then
   fail "scripts hard-code /cursor/stores"
 fi

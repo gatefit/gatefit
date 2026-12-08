@@ -2,7 +2,7 @@
 
 This is the path from an empty app to the first Gatefit result on your access data. Gatefit reads the row your adapter returns after each billing event. A Stripe HTTP 200 is not that row.
 
-Install `gatefit@0.8.0`. The commands below pin that version with `npx gatefit@0.8.0`. Node 22 or newer (the `engines` field in `package.json`).
+Install `gatefit@0.9.0`. The commands below pin that version with `npx gatefit@0.9.0`. Node 22 or newer (the `engines` field in `package.json`).
 
 The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. `gatefit init` and `gatefit run` on that suite do not read `GATEFIT_LICENSE_KEY` and do not call Polar.
 
@@ -11,12 +11,12 @@ The contract in short: [bring-your-adapter.md](bring-your-adapter.md). Flag-by-f
 ## 1. Install
 
 ```bash
-npm install --save-dev gatefit@0.8.0 pg
-npx gatefit@0.8.0 --version
-npx gatefit@0.8.0 adapter-check
+npm install --save-dev gatefit@0.9.0 pg
+npx gatefit@0.9.0 --version
+npx gatefit@0.9.0 adapter-check
 ```
 
-`--version` prints `gatefit 0.8.0`.
+`--version` prints `gatefit 0.9.0`.
 
 `adapter-check` does not read your database. It runs the built-in naive adapter and the built-in hardened adapter against `paid_grants_access` and prints:
 
@@ -32,7 +32,7 @@ Exit 0 means the package can load an adapter and compare a snapshot. The naive a
 From the app repository:
 
 ```bash
-npx gatefit@0.8.0 init --template generic --no-prompt
+npx gatefit@0.9.0 init --template generic --no-prompt
 ```
 
 | Template | When to pass it | What is different |
@@ -54,7 +54,7 @@ More than one ORM. `<list>` is the names init found, joined with `, `:
 gatefit init: more than one ORM found in package.json (<list>); pass --template drizzle|prisma|supabase|generic. Nothing was written.
 ```
 
-Init is included in npm `gatefit@0.8.0`. It is free. It does not read a license key and it makes no network request. It writes:
+Init is included in npm `gatefit@0.9.0`. It is free. It does not read a license key and it makes no network request. It writes:
 
 - `gatefit/adapter.ts`, the module `gatefit run` loads
 - `gatefit/access-rules.ts`, the `AccessAdapter` types and `nextSnapshot` (the reference rules)
@@ -330,7 +330,7 @@ If `features` is stored as JSON text rather than `text[]`, parse it in `rowToSna
 Supabase is the same Postgres reader. Init does not import `@supabase/supabase-js`, and it does not use the Data API or an anon key. No Supabase API keys are needed. Use the Postgres connection string `supabase start` prints (local port 54322).
 
 ```bash
-npx gatefit@0.8.0 init --template supabase --no-prompt
+npx gatefit@0.9.0 init --template supabase --no-prompt
 ```
 
 `db.ts` refuses a hosted hostname such as `db.<project>.supabase.co` unless you set `GATEFIT_ALLOW_REMOTE_DB=1`. Do that only when the database is disposable: `reset()` truncates the Gatefit tables. A local `supabase start` URL uses `127.0.0.1`, which is a local host.
@@ -430,8 +430,8 @@ export default createAdapter;
 Prisma Client is not loaded in CI. Your drizzle client is not loaded in CI. Init writes a schema file so you can migrate with your tool, and the adapter still uses `pg` against `gatefit_access` and `gatefit_seen_events`.
 
 ```bash
-npx gatefit@0.8.0 init --template prisma --no-prompt
-npx gatefit@0.8.0 init --template drizzle --no-prompt
+npx gatefit@0.9.0 init --template prisma --no-prompt
+npx gatefit@0.9.0 init --template drizzle --no-prompt
 ```
 
 `gatefit/access.prisma` maps to those tables. Paste the models into `prisma/schema.prisma` and run `npx prisma migrate dev`, or apply `gatefit/migration.sql` as it is. Any Postgres 13 or newer works.
@@ -607,13 +607,13 @@ The place can also be `the command-line arguments` or the `.env` file name.
 One check first:
 
 ```bash
-npx gatefit@0.8.0 run --suite paid_grants_access --adapter gatefit/adapter.ts
+npx gatefit@0.9.0 run --suite paid_grants_access --adapter gatefit/adapter.ts
 ```
 
 Then the directory that ships in the package (`files` includes `tests/entitlements/goldens`):
 
 ```bash
-npx gatefit@0.8.0 run --suite tests/entitlements/goldens --adapter gatefit/adapter.ts
+npx gatefit@0.9.0 run --suite tests/entitlements/goldens --adapter gatefit/adapter.ts
 ```
 
 From the app repo, that directory resolves inside the installed package. A name that is not an id and not a directory throws `suite not found:`.
@@ -655,7 +655,7 @@ This flag is free since 0.9.0. From a checkout of this repository:
 node bin/gatefit.js run --suite tests/entitlements/goldens --schema gatefit.schema.json
 ```
 
-A Prisma sqlite app with this Subscription model is [examples/prisma-starter](../examples/prisma-starter/README.md). Run it from a checkout with `node bin/gatefit.js`. Since 0.9.0, `--schema` and `check-my-webhook` are in this repository. npm `gatefit@0.8.0` does not include them. The example runs both from this repository. The $49 one-time Gatefit Indie License does not gate this path.
+A Prisma sqlite app with this Subscription model is [examples/prisma-starter](../examples/prisma-starter/README.md). Run it from a checkout with `node bin/gatefit.js`. Since 0.9.0, `--schema` and `check-my-webhook` are in npm `gatefit@0.9.0`. The example runs both from this repository. The $49 one-time Gatefit Indie License does not gate this path.
 
 **What counts as paid.** A missing row is not paid (`locked: true`). An `active` column is paid only when the value is boolean `true` or integer `1`. A `status` column is paid only when the value is exactly `active`. `trialing`, `past_due`, `paused`, `canceled`, `unpaid`, and any other status are not paid. When both columns are mapped, both must agree or the row is not paid. `periodEnd` and `cancelAt` are written from the event. They do not grant access. A Stripe HTTP 200 does not grant access. The plan column (`priceId` above) is the plan on the snapshot.
 

@@ -36,6 +36,7 @@ function run(args: string[], env: NodeJS.ProcessEnv = {}) {
 
 const LICENSE =
   "The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free.";
+const pkgVersion = (JSON.parse(read("package.json")) as { version: string }).version;
 
 test("onboarding pages match, sit in the nav, and state the free suite", () => {
   const docs = read("docs/onboarding.md");
@@ -49,7 +50,7 @@ test("onboarding pages match, sit in the nav, and state the free suite", () => {
   assert.match(read("docs/bring-your-adapter.md"), /onboarding\.md/);
   assert.match(read("README.md"), /docs\/onboarding\.md/);
   for (const text of [docs, site]) {
-    assert.match(text, /npx gatefit@0\.8\.0/);
+    assert.match(text, new RegExp(`npx gatefit@${pkgVersion.replaceAll(".", "\\.")}`));
     assert.match(text, /gatefit init/);
     assert.doesNotMatch(text, /new in 0\.\d/i);
     assert.doesNotMatch(text, /ships in 0\.\d/i);

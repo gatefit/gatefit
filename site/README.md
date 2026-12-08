@@ -1,6 +1,6 @@
 # Gatefit docs site
 
-Astro + Starlight app for [gatefit/gatefit](https://github.com/gatefit/gatefit). Not part of the `gatefit` npm package. This repo’s package version is 0.9.0. npm `gatefit@0.8.0` is released and tag `v0.8.0` is cut. The Stripe suite is S1–S12 (17 goldens).
+Astro + Starlight app for [gatefit/gatefit](https://github.com/gatefit/gatefit). Not part of the `gatefit` npm package. This repo’s package version is 0.9.0. npm `gatefit@0.9.0` is released and tag `v0.9.0` is cut. The Stripe suite is S1–S12 (17 goldens).
 
 ```bash
 npm ci

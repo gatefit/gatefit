@@ -24,6 +24,7 @@ const handlerRel = "pages/api/webhooks/stripe.ts";
 const CLAIM = /\b(bug|vulnerability|definitely|confirmed)\b/i;
 const LICENSE =
   "The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free.";
+const pkgVersion = (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as { version: string }).version;
 
 type SpawnResult = { status: number | null; stdout: string; stderr: string };
 
@@ -523,7 +524,7 @@ test("docs page and onboarding mention the free read-only command", () => {
     assert.match(page, /does not write/i);
     assert.match(page, /does not use the network/i);
     assert.match(page, /GATEFIT_LICENSE_KEY/);
-    assert.match(page, /0\.8\.0/);
+    assert.match(page, new RegExp(pkgVersion.replaceAll(".", "\\.")));
     assert.ok(page.includes(FINDING_LINES.dedupe));
     assert.ok(page.includes(FINDING_LINES.ordering));
     assert.doesNotMatch(page, CLAIM);

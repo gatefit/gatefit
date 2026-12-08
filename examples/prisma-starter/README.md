@@ -4,7 +4,7 @@ A minimal Prisma app shaped like the boxyhq/saas-starter-kit `Subscription` mode
 
 This directory lives only in the gatefit repository. It is not a fork, and it does not push to any other repository.
 
-The access check uses `gatefit run --schema` from a checkout of this repository. `--schema` and `check-my-webhook` are free since 0.9.0. npm `gatefit@0.8.0` is the current published package and does not include those commands. Run them with `node bin/gatefit.js` from the checkout. Prisma in this example is 6.12.0.
+The access check uses `gatefit run --schema` from a checkout of this repository. `--schema` and `check-my-webhook` are free since 0.9.0. npm `gatefit@0.9.0` is the current published package and includes those commands. Run them with `node bin/gatefit.js` from the checkout. Prisma in this example is 6.12.0.
 
 The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. This example is on that free path. It does not read `GATEFIT_LICENSE_KEY`.
 

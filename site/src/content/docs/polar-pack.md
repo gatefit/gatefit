@@ -1,9 +1,9 @@
 ---
 title: Polar pack
-description: A paid provider pack that checks your access table against ugly Polar webhook sequences.
+description: Checks your database against Polar billing events. Included in the $49 license.
 ---
 
-The Polar provider pack runs as `gatefit run --suite polar`. It is included in npm `gatefit@0.8.0`.
+The Polar provider pack runs as `gatefit run --suite polar`. It is included in npm `gatefit@0.9.0`.
 
 The only price is the $49 one-time Gatefit Indie License (Polar). It unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free.
 

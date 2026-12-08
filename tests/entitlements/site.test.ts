@@ -61,7 +61,8 @@ test("init docs page exists, says init is free, and quickstart points to it", ()
   const init = read("site/src/content/docs/init.md");
   const quickstart = read("site/src/content/docs/quickstart.md");
   assert.match(init, /init.*is free/i);
-  assert.match(init, /included in npm `gatefit@0\.8\.0`/);
+  const pkgVersion = (JSON.parse(read("package.json")) as { version: string }).version;
+  assert.match(init, new RegExp(`included in npm \`gatefit@${pkgVersion.replaceAll(".", "\\.")}\``));
   assert.doesNotMatch(init, /not shipped in 0\.5\.2/i);
   assert.doesNotMatch(init, /ships in 0\.6\.0/);
   assert.match(init, /\/onboarding\//);
@@ -246,13 +247,15 @@ test("H25: telemetry docs list every payload key and stay honest", async () => {
   }
   assert.match(readme, /not shipped in 0\.5\.2/);
   assert.match(readme, /ships in 0\.6\.0/);
-  assert.match(page, /included in npm `gatefit@0\.8\.0`/);
+  const pkgVersion = (JSON.parse(read("package.json")) as { version: string }).version;
+  assert.match(page, new RegExp(`included in npm \`gatefit@${pkgVersion.replaceAll(".", "\\.")}\``));
   assert.match(page, /opt-in and off by default/);
   assert.doesNotMatch(page, /not shipped in 0\.5\.2/);
   assert.doesNotMatch(page, /ships in 0\.6\.0/);
 });
 
-test("site docs name 0.8.0 and do not narrate older releases", () => {
+test("site docs name the package.json release and do not narrate older releases", () => {
+  const pkgVersion = (JSON.parse(read("package.json")) as { version: string }).version;
   const history = [
     /new in 0\.\d/i,
     /ships in 0\.\d/i,
@@ -268,7 +271,7 @@ test("site docs name 0.8.0 and do not narrate older releases", () => {
     const text = read(file);
     for (const re of history) assert.doesNotMatch(text, re, `${file} has ${re}`);
     if (file.startsWith("site/src/content/docs/") && file.endsWith(".md")) {
-      assert.match(text, /0\.8\.0/, `${file} does not name the current release`);
+      assert.match(text, new RegExp(pkgVersion.replaceAll(".", "\\.")), `${file} does not name the current release`);
     }
   }
 });

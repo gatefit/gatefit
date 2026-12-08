@@ -284,6 +284,10 @@ h1 {
 	font-weight: 660;
 	text-wrap: balance;
 }
+.hero-def { margin-top: 22px; max-width: 36rem; color: var(--body); font-size: 1.12rem; line-height: 1.55; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; }
+.hero-links a { color: var(--mint); font-size: 0.94rem; text-underline-offset: 0.15em; }
+.hero-links a:hover { color: var(--mint-high); }
 .hero-sub { margin-top: 22px; max-width: 31rem; color: var(--body); font-size: 1.12rem; line-height: 1.55; }
 .hero-sub code { color: var(--text); }
 .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }

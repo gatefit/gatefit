@@ -1,6 +1,41 @@
 // @ts-check
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { sitemapXml } from './src/lib/sitemapXml.mjs';
+
+const SITEMAP_PATHS = [
+	'/',
+	'/quickstart/',
+	'/onboarding/',
+	'/bring-your-own-schema/',
+	'/init/',
+	'/goldens/',
+	'/action/',
+	'/check-my-webhook/',
+	'/polar-pack/',
+	'/paddle-pack/',
+	'/telemetry/',
+	'/polar/',
+	'/status/',
+	'/contact/',
+];
+
+function gatefitSitemapXml() {
+	return {
+		name: 'gatefit-sitemap-xml',
+		hooks: {
+			'astro:build:done': async ({ dir, pages }) => {
+				const pathnames = [...SITEMAP_PATHS, ...pages.map((page) => page.pathname)];
+				const lastmod = new Date().toISOString().slice(0, 10);
+				const xml = sitemapXml('https://gatefit.io', pathnames, lastmod);
+				await writeFile(path.join(fileURLToPath(dir), 'sitemap.xml'), xml);
+			},
+		},
+	};
+}
 
 export default defineConfig({
 	site: 'https://gatefit.io',
@@ -10,7 +45,7 @@ export default defineConfig({
 		starlight({
 			title: 'Gatefit',
 			description:
-				'Stripe Entitlement Edge Pack. CI that asserts the access DB survives ugly billing transitions.',
+				'Gatefit is a free open-source CI check that makes sure paid access in your database stays correct when Stripe events arrive repeated, late or out of order.',
 			favicon: '/favicon.svg',
 			// H35: the G mark beside the wordmark in the docs header.
 			logo: { src: './src/assets/gatefit-mark.svg', alt: '' },
@@ -28,7 +63,7 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://gatefit.io/og.png' } },
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'Gatefit. CI that asserts the access DB survives ugly billing transitions.' } },
+				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'Gatefit. A free CI check that keeps paid access in your database correct.' } },
 				{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://gatefit.io/og.png' } },
 				{
@@ -95,5 +130,6 @@ export default defineConfig({
 				{ label: 'Contact', link: '/contact/' },
 			],
 		}),
+		gatefitSitemapXml(),
 	],
 });

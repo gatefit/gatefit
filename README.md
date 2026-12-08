@@ -4,14 +4,14 @@ Stripe Entitlement Edge Pack — CI that asserts the access DB survives ugly bil
 
 New here? Start with the [onboarding guide](https://gatefit.io/onboarding).
 
-YAML fixture scenarios, an `npx gatefit` CLI, and a GitHub Action. Node 22+. Not a billing UI. This repository is `0.9.0`. npm `gatefit@0.8.0` is released and tag `v0.8.0` is cut. 0.8.0 adds free S10–S12 goldens. The Stripe suite is S1–S12 (17 goldens). It also ships the gatefit.io homepage redesign.
+YAML fixture scenarios, an `npx gatefit` CLI, and a GitHub Action. Node 22+. Not a billing UI. This repository is `0.9.0`. npm `gatefit@0.9.0` is released and tag `v0.9.0` is cut. 0.8.0 adds free S10–S12 goldens. The Stripe suite is S1–S12 (17 goldens). It also ships the gatefit.io homepage redesign.
 
 ## Distribution
 
 The CLI and GitHub Action in this repository stay free. Docs site: live. npm is live: `npx gatefit` ([gatefit](https://www.npmjs.com/package/gatefit)). Buy the $49 one-time Gatefit Indie License from https://gatefit.io/#pricing, which links to the Polar Checkout Link on buy.polar.sh. That license unlocks only chaos mode and the Polar and Paddle packs.
 
 - **Docs site:** live. Hosted at https://gatefit.io. Cloudflare Pages project `gatefit`, hostname `gatefit-bdu.pages.dev`. From `site/`: `npm run build`, then `npx wrangler@4 pages deploy dist --project-name gatefit`. `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` come from the environment. GitHub Pages needs a public repository or a paid plan and is not the live host. `.github/workflows/pages.yml` builds the site on pushes to `main` and does not deploy. `scripts/deploy-site.sh` can copy `site/dist` locally or deploy that Cloudflare target.
-- **npm:** live. `npx gatefit` is `gatefit@0.8.0` at https://www.npmjs.com/package/gatefit. This repository is `0.9.0`. Tag `v0.8.0` is cut. The named gate runs `npm publish --dry-run` only. A `v*` tag publishes with OIDC. See [Releasing](#releasing).
+- **npm:** live. `npx gatefit` is `gatefit@0.9.0` at https://www.npmjs.com/package/gatefit. This repository is `0.9.0`. Tag `v0.9.0` is cut. The named gate runs `npm publish --dry-run` only. A `v*` tag publishes with OIDC. See [Releasing](#releasing).
 - **Polar checkout:** Gatefit Indie License, **$49** one-time via the Polar Checkout Link `https://buy.polar.sh/polar_cl_biyvx7HYtN2u19tUJCCkIuGOc98uVv7IG3gcB04eIJ0`. A plain `site` build and `scripts/deploy-site.sh` use that committed link. `PUBLIC_POLAR_CHECKOUT_URL` may override it. Any other value fails closed.
 
 ## Install / run
@@ -22,7 +22,7 @@ npx gatefit adapter-check
 npx gatefit run --suite paid_grants_access --adapter ./src/your-access-adapter.ts
 ```
 
-This repo is `0.9.0`. npm `gatefit@0.8.0` is released. Registry: https://www.npmjs.com/package/gatefit
+This repo is `0.9.0`. npm `gatefit@0.9.0` is released. Registry: https://www.npmjs.com/package/gatefit
 
 `better-sqlite3` is optional and ships prebuilds for common platforms. npm 9 still runs node-gyp during install and drops the package when that compile fails. npm 10 and newer unpack the prebuild. `--version`, `--help`, and `adapter-check` run when the native module is missing. The reference SQLite adapter loads it only when that adapter runs. If the module is missing, that command tells you to upgrade npm to 10 or newer, reinstall with `npm install --ignore-scripts`, or install a C++ compiler, then exits non-zero.
 
@@ -47,7 +47,7 @@ Bring your own AccessAdapter in ≤30 minutes: [docs/bring-your-adapter.md](docs
 
 ## GitHub Action
 
-Marketplace-ready Action lives at the repo root (`action.yml`). Snippets use `@v0.9.0`. Tag `v0.8.0` is cut.
+Marketplace-ready Action lives at the repo root (`action.yml`). Snippets use `@v0.9.0`. Tag `v0.9.0` is cut.
 
 ```yaml
 - uses: actions/setup-node@v4
@@ -66,7 +66,7 @@ Nested path still works:
     adapter: src/your-access-adapter.ts
 ```
 
-The Action wraps `gatefit run`. Adapter path is in *your* repo. `uses: gatefit/gatefit@v0.9.0` runs this repo’s goldens, S1–S12 (17 goldens), including free S7–S12. 0.5.2 is the first release that ships S7–S9. 0.8.0 is the first release that ships S10–S12. Tag `v0.8.0` is cut. See [docs/publish.md](docs/publish.md) and the release notes [docs/release-v0.9.0.md](docs/release-v0.9.0.md).
+The Action wraps `gatefit run`. Adapter path is in *your* repo. `uses: gatefit/gatefit@v0.9.0` runs this repo’s goldens, S1–S12 (17 goldens), including free S7–S12. 0.5.2 is the first release that ships S7–S9. 0.8.0 is the first release that ships S10–S12. Tag `v0.9.0` is cut. See [docs/publish.md](docs/publish.md) and the release notes [docs/release-v0.9.0.md](docs/release-v0.9.0.md).
 
 Do not set `GATEFIT_LIVE_CLOCK` for the named gate. Do not use `sk_live`. Never treat Stripe HTTP 200 as proof of access.
 
@@ -103,7 +103,7 @@ The Polar provider pack is new in 0.6.0. The Paddle provider pack is new in 0.7.
 
 The Polar provider pack ships in 0.6.0 as `gatefit run --suite polar`. It uses the same license and checks your access table against Polar webhooks: [docs](site/src/content/docs/polar-pack.md).
 
-The Paddle provider pack ships in 0.7.0 as `gatefit run --suite paddle` (`npx gatefit@0.8.0` or the installed package), under the same $49 one-time Gatefit Indie License: [docs](site/src/content/docs/paddle-pack.md).
+The Paddle provider pack ships in 0.7.0 as `gatefit run --suite paddle` (`npx gatefit@0.9.0` or the installed package), under the same $49 one-time Gatefit Indie License: [docs](site/src/content/docs/paddle-pack.md).
 
 ```bash
 gatefit run --suite chaos --adapter src/adapters/hardened.ts --seed 1
