@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Bring an AccessAdapter and run the access checks with npx gatefit.
+description: Install Gatefit and run the free checks against the table that stores paid access.
 ---
 
 Gatefit checks **your access DB**, not Stripe HTTP 200. Node 22+.
@@ -37,7 +37,7 @@ node bin/gatefit.js adapter-check
 node bin/gatefit.js run --suite tests/entitlements/goldens --adapter ./src/your-access-adapter.ts
 ```
 
-Exit 0 means the checks passed against that adapter. [Goldens](/goldens/) lists the checks in this repository. The Stripe suite is S1–S12 (17 goldens), including free S7–S12. npm `gatefit@0.8.0` is the current release and tag `v0.8.0` is cut. That release includes S1–S12 (17 goldens). The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free.
+Exit 0 means the checks passed against that adapter. [Goldens](/goldens/) lists the checks in this repository. The Stripe suite is S1–S12 (17 goldens), including free S7–S12. npm `gatefit@0.9.0` is the current release and tag `v0.9.0` is cut. That release includes S1–S12 (17 goldens). The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free.
 
 ## 3. Named gate
 

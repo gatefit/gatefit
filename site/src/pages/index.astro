@@ -5,6 +5,23 @@ import PolarBuyCta from '../components/PolarBuyCta.astro';
 import mark from '../assets/gatefit-mark.svg?raw';
 import { groupStripeGoldens } from '../lib/goldenLabels';
 import { landingSets, loadStripeGoldens } from '../lib/stripeGoldens';
+import { repoPackageVersion } from '../lib/repoVersion.mjs';
+
+const pkgVersion = repoPackageVersion(import.meta.url);
+const definition =
+	'Gatefit is a free open-source CI check that makes sure paid access in your database stays correct when Stripe events arrive repeated, late or out of order.';
+const softwareLd = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'SoftwareApplication',
+	name: 'Gatefit',
+	applicationCategory: 'DeveloperApplication',
+	operatingSystem: 'Node.js',
+	softwareVersion: pkgVersion,
+	url: 'https://gatefit.io/',
+	description: definition,
+	isAccessibleForFree: true,
+	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+});
 
 const initCmd = 'npx gatefit init';
 
@@ -59,7 +76,8 @@ const sets = landingSets(
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Gatefit: CI for your Stripe access table</title>
-		<meta name="description" content="CI that asserts the access DB survives ugly billing transitions." />
+		<meta name="description" content={definition} />
+		<link rel="canonical" href="https://gatefit.io/" />
 		<meta name="theme-color" content="#0B1B3A" />
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
@@ -67,14 +85,15 @@ const sets = landingSets(
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Gatefit" />
 		<meta property="og:title" content="Gatefit" />
-		<meta property="og:description" content="CI that asserts the access DB survives ugly billing transitions." />
+		<meta property="og:description" content={definition} />
 		<meta property="og:url" content="https://gatefit.io/" />
 		<meta property="og:image" content="https://gatefit.io/og.png" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Gatefit. CI that asserts the access DB survives ugly billing transitions." />
+		<meta property="og:image:alt" content="Gatefit. A free CI check that keeps paid access in your database correct." />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:image" content="https://gatefit.io/og.png" />
+		<script type="application/ld+json" is:inline set:html={softwareLd} />
 		<!-- Cloudflare Web Analytics --><script is:inline defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "82ff14a5563c492d869b6db741aac128"}'></script><!-- End Cloudflare Web Analytics -->
 	</head>
 	<body class="landing">
@@ -104,6 +123,12 @@ const sets = landingSets(
 					<div class="hero-copy">
 						<p class="eyebrow"><span class="pip"></span>Stripe → access DB → CI</p>
 						<h1 id="hero-title">CI tests for the access table behind your Stripe paywall.</h1>
+						<p class="hero-def">{definition}</p>
+						<p class="hero-links">
+							<a href="/onboarding/">Onboarding</a>
+							<a href="/check-my-webhook/">Check my webhook</a>
+							<a href="/bring-your-own-schema/">Bring your own schema</a>
+						</p>
 						<p class="hero-sub">Gatefit replays refunds, disputes, duplicate webhooks and <code>past_due</code> in CI and checks the access row your app writes. A 200 from Stripe is not access.</p>
 						<div class="hero-cta">
 							<button type="button" class="cmd" data-copy={initCmd} aria-label={`Copy ${initCmd}`}>
@@ -282,6 +307,9 @@ const sets = landingSets(
 				<a class="word" href="/"><span class="mark" set:html={mark} />Gatefit</a>
 				<div class="foot-links">
 					<a href="/quickstart/">Quickstart</a>
+					<a href="/onboarding/">Onboarding</a>
+					<a href="/check-my-webhook/">Check my webhook</a>
+					<a href="/bring-your-own-schema/">Bring your own schema</a>
 					<a href="/init/">gatefit init</a>
 					<a href="/polar-pack/">Polar pack</a>
 					<a href="/paddle-pack/">Paddle pack</a>

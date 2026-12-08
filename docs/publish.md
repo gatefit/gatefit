@@ -2,7 +2,7 @@
 
 The named gate does **not** publish. There is no npm token in this repo. Do not paste tokens here. An annotated `v*` tag publishes with GitHub OIDC. See the [Releasing](../README.md#releasing) section.
 
-**npm:** live. `npx gatefit` is `gatefit@0.8.0` at https://www.npmjs.com/package/gatefit. This repository is `0.9.0`. Tag `v0.8.0` is cut. The named gate runs `npm publish --dry-run` only. The publish job runs on Node 24 with npm >= 11.5.1 (`actions/setup-node@v6`). Callers, `ci.yml`, and `engines` stay Node 22 (`>=22`).
+**npm:** live. `npx gatefit` is `gatefit@0.9.0` at https://www.npmjs.com/package/gatefit. This repository is `0.9.0`. Tag `v0.9.0` is cut. The named gate runs `npm publish --dry-run` only. The publish job runs on Node 24 with npm >= 11.5.1 (`actions/setup-node@v6`). Callers, `ci.yml`, and `engines` stay Node 22 (`>=22`).
 
 **Docs:** https://gatefit.io. Cloudflare Pages project `gatefit`, hostname `gatefit-bdu.pages.dev`. GitHub Pages needs a public repository or a paid plan and is not the live host. `scripts/deploy-site.sh` copies `site/dist` or deploys the Cloudflare target.
 

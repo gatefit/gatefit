@@ -1,9 +1,9 @@
 ---
 title: Telemetry
-description: What gatefit.io and the gatefit CLI count, what they never send, and how to turn it off.
+description: What the Gatefit site and command line count, what they never send, and how to turn that off.
 ---
 
-**Site analytics:** live and cookieless. **CLI telemetry:** opt-in and off by default, included in npm `gatefit@0.8.0`. The collector at `t.gatefit.io` is live.
+**Site analytics:** live and cookieless. **CLI telemetry:** opt-in and off by default, included in npm `gatefit@0.9.0`. The collector at `t.gatefit.io` is live.
 
 ## gatefit.io
 
@@ -45,7 +45,7 @@ Exactly these keys. Every value comes from a fixed list, so nothing else can lea
 | --- | --- |
 | `v` | `1` (number) |
 | `install_id` | random UUID v4 created on opt-in |
-| `version` | gatefit version, e.g. `0.8.0` |
+| `version` | gatefit version, e.g. `0.9.0` |
 | `node` | Node major version, e.g. `22` |
 | `platform` | `linux`, `darwin`, `win32`, or `other` |
 | `arch` | `x64`, `arm64`, or `other` |

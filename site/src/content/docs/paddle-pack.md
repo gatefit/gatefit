@@ -1,9 +1,9 @@
 ---
 title: Paddle pack
-description: A paid provider pack that checks your access table against ugly Paddle Billing webhook sequences.
+description: Checks your database against Paddle billing events. Included in the $49 license.
 ---
 
-The Paddle provider pack runs as `gatefit run --suite paddle`. Use `npx gatefit@0.8.0` or the installed package.
+The Paddle provider pack runs as `gatefit run --suite paddle`. Use `npx gatefit@0.9.0` or the installed package.
 
 The only price is the $49 one-time Gatefit Indie License (Polar). It unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. Paddle is a provider your app bills through; it is not how you buy Gatefit.
 
@@ -13,7 +13,7 @@ HTTP 200 is not access. The pack asserts what your access table says after each 
 
 ```bash
 export GATEFIT_LICENSE_KEY=GATEFIT-...
-npx gatefit@0.8.0 run --suite paddle --adapter ./gatefit/adapter.ts
+npx gatefit@0.9.0 run --suite paddle --adapter ./gatefit/adapter.ts
 ```
 
 With the package installed, the same command is `gatefit run --suite paddle --adapter <path>`.

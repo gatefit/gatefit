@@ -1,9 +1,9 @@
 ---
 title: gatefit init
-description: Generate a Postgres access adapter for drizzle, Prisma, Supabase, or plain pg, then run every free golden against it.
+description: Create the Postgres code Gatefit needs for Drizzle, Prisma, Supabase, or plain pg, then run the free checks.
 ---
 
-`gatefit init` is included in npm `gatefit@0.8.0`. The path from install to the first result is [Onboarding](/onboarding/).
+`gatefit init` is included in npm `gatefit@0.9.0`. The path from install to the first result is [Onboarding](/onboarding/).
 
 `gatefit init` is free. It does not read a license key, does not call Polar, and makes no network request.
 

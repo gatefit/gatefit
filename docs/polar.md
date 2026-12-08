@@ -12,7 +12,7 @@ A plain `site` build bakes that link into the Buy CTA. `scripts/deploy-site.sh` 
 
 Checkout **fails closed** for any value that is not `https://buy.polar.sh/polar_cl_…`. Product paths, `https://polar.sh/`, and other hosts stay closed and do not fall back to the committed link.
 
-Docs: https://gatefit.io (Cloudflare Pages project `gatefit`, hostname `gatefit-bdu.pages.dev`). GitHub Pages needs a public repository or a paid plan and is not the live host. npm is live: `npx gatefit` is `gatefit@0.8.0` (https://www.npmjs.com/package/gatefit). Tag `v0.8.0` is cut.
+Docs: https://gatefit.io (Cloudflare Pages project `gatefit`, hostname `gatefit-bdu.pages.dev`). GitHub Pages needs a public repository or a paid plan and is not the live host. npm is live: `npx gatefit` is `gatefit@0.9.0` (https://www.npmjs.com/package/gatefit). Tag `v0.9.0` is cut.
 
 No Polar API tokens belong in this repo, in logs, or in fixtures. No Gumroad, Framer checkout, Next, or DIY Stripe Tax.
 
