@@ -5,7 +5,7 @@ description: The Stripe billing changes Gatefit checks for free, and what each o
 
 Gatefit compares the access row after each billing event. Stripe HTTP 200 is not access. The Stripe API version pin is `2025-10-29.clover` (`src/stripe-clock.ts`). They do not call Stripe, and `sk_live` is refused.
 
-The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. S1–S6, seats and cancel-at-period-end, dispute and unpaid, and S7–S12 do not read a license key and do not call Polar. Chaos mode is live. npm `gatefit@0.9.0` is the current release and tag `v0.9.0` is cut. That release includes S1–S12 (17 goldens).
+The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. S1–S6, seats and cancel-at-period-end, dispute and unpaid, and S7–S12 do not read a license key and do not call Polar. Chaos mode is live. npm `gatefit@0.10.0` is the current release and tag `v0.10.0` is cut. That release includes S1–S12 (17 goldens).
 
 ## S1–S6
 
