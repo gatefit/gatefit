@@ -655,7 +655,7 @@ This flag is free since 0.9.0. From a checkout of this repository:
 node bin/gatefit.js run --suite tests/entitlements/goldens --schema gatefit.schema.json
 ```
 
-A Prisma sqlite app with this Subscription model is [examples/prisma-starter](../examples/prisma-starter/README.md). Run it from a checkout with `node bin/gatefit.js`. Since 0.9.0, `--schema` and `check-my-webhook` are in npm `gatefit@0.9.0`. The example runs both from this repository. The $49 one-time Gatefit Indie License does not gate this path.
+A Prisma sqlite app with this Subscription model is [examples/prisma-starter](../examples/prisma-starter/README.md). A `subscriptions` table with `status` and `quantity`, plus a webhook that upserts from one helper, is [examples/subscription-sync](../examples/subscription-sync/README.md). Run either from a checkout with `node bin/gatefit.js`. Since 0.9.0, `--schema` and `check-my-webhook` are in npm `gatefit@0.9.0`. The examples run both from this repository. The $49 one-time Gatefit Indie License does not gate this path.
 
 **What counts as paid.** A missing row is not paid (`locked: true`). An `active` column is paid only when the value is boolean `true` or integer `1`. A `status` column is paid only when the value is exactly `active`. `trialing`, `past_due`, `paused`, `canceled`, `unpaid`, and any other status are not paid. When both columns are mapped, both must agree or the row is not paid. `periodEnd` and `cancelAt` are written from the event. They do not grant access. A Stripe HTTP 200 does not grant access. The plan column (`priceId` above) is the plan on the snapshot.
 
@@ -677,7 +677,7 @@ Rules and the Postgres URL guard: [bring-your-own-schema.md](bring-your-own-sche
 
 ## Check the webhook you already have
 
-`check-my-webhook` reads a Stripe webhook handler and prints possible missing safeguards in plain words: no signature check, no event-id dedupe, no ordering guard, a status ignored on create, or an update that recreates a deleted row. It is free. It does not read `GATEFIT_LICENSE_KEY` and it does not use the network. It does not write to the repository. Each finding starts with `possible`. A line is a heuristic, not a verdict. This command is free since 0.9.0. From a checkout of this repository:
+`check-my-webhook` reads a Stripe webhook handler and prints possible missing safeguards in plain words: no signature check, no event-id dedupe, no ordering guard, a status ignored on create, an update that recreates a deleted row, or a checkout completion that writes the subscription row. It is free. It does not read `GATEFIT_LICENSE_KEY` and it does not use the network. It does not write to the repository. Each finding starts with `possible`. A line is a heuristic, not a verdict. This command is free since 0.9.0. From a checkout of this repository:
 
 ```bash
 node bin/gatefit.js check-my-webhook

@@ -1,0 +1,23 @@
+name: subscription-sync
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install the gatefit checkout
+        run: npm ci
+      - name: Run the subscription-sync example
+        run: bash examples/subscription-sync/ci.sh

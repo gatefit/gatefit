@@ -11,8 +11,11 @@ import { FINDING_LINES, type FindingKind } from "../../src/webhook-scan.ts";
 // Failure modes for `gatefit check-my-webhook`, encoded before the scanner:
 // starter-kit shape flags possible missing dedupe and ordering (and the other
 // gaps that shape has); a guarded handler is quiet; comments and strings do
-// not count as safeguards; one removed guard flags only that guard; the
-// command does not write, execute, phone home, or read a license key.
+// not count as safeguards; one removed guard flags only that guard; a shared
+// helper that upserts is visible through a fall-through case; checkout
+// completion that writes the subscription row is its own line; a customer
+// remember and a signature helper are not that line; the command does not
+// write, execute, phone home, or read a license key.
 
 const root = path.join(import.meta.dirname, "../..");
 const bin = path.join(root, "bin/gatefit.js");
@@ -426,6 +429,155 @@ test("a sibling that is not a webhook handler is ignored", () => {
   expectScan(dir, []);
 });
 
+const SYNC_STRIPE = `import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function constructEvent(payload: string, header: string, secret: string): { type: string } {
+  const expected = createHmac("sha256", secret).update(payload).digest("hex");
+  const signature = header;
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) throw new Error("bad signature");
+  return JSON.parse(payload) as { type: string };
+}
+`;
+
+const SYNC_ROUTE = `import { constructEvent } from "./stripe";
+
+type Ev = { type: string; data: { object: Record<string, unknown> } };
+
+const db = {
+  async upsert(row: { customer_id: string; status: string }): Promise<void> {
+    void row;
+  },
+};
+
+async function syncSubscription(event: Ev): Promise<void> {
+  const object = event.data.object;
+  const status = String(object.status ?? "");
+  await db.upsert({ customer_id: String(object.customer ?? ""), status });
+}
+
+export async function POST(req: Request): Promise<Response> {
+  const raw = await req.text();
+  const signature = req.headers.get("stripe-signature") ?? "";
+  const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+  const event = constructEvent(raw, signature, secret) as Ev;
+  switch (event.type) {
+    case "customer.subscription.created":
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted":
+    case "checkout.session.completed":
+      await syncSubscription(event);
+      break;
+    default:
+      break;
+  }
+  return new Response("ok");
+}
+`;
+
+test("a shared upsert behind fall-through flags recreate and checkout completion", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gatefit-webhook-sync-"));
+  write(dir, "app/api/webhooks/stripe.ts", SYNC_STRIPE);
+  write(dir, "app/api/webhooks/route.ts", SYNC_ROUTE);
+  expectScan(dir, ["dedupe", "ordering", "recreate_deleted", "checkout_writes"], "app/api/webhooks/route.ts");
+});
+
+test("a shared update that does not insert is not a recreate", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gatefit-webhook-update-"));
+  const route = SYNC_ROUTE.replace(
+    "await db.upsert({ customer_id: String(object.customer ?? \"\"), status });",
+    "await db.update({ customer_id: String(object.customer ?? \"\"), status });",
+  ).replace(
+    `    case "checkout.session.completed":
+`,
+    "",
+  );
+  write(dir, "app/api/webhooks/stripe.ts", SYNC_STRIPE);
+  write(dir, "app/api/webhooks/route.ts", route);
+  expectScan(dir, ["dedupe", "ordering"], "app/api/webhooks/route.ts");
+});
+
+test("checkout completion that only remembers a customer stays quiet", () => {
+  const dir = copyFixture("guarded");
+  patch(
+    dir,
+    `    case "customer.subscription.deleted":
+      rows.delete((event.data.object as Stripe.Subscription).id);
+      break;`,
+    `    case "customer.subscription.deleted":
+      rows.delete((event.data.object as Stripe.Subscription).id);
+      break;
+    case "checkout.session.completed":
+      await rememberCustomer(event);
+      break;`,
+  );
+  const file = path.join(dir, handlerRel);
+  fs.appendFileSync(
+    file,
+    `
+async function rememberCustomer(event: Stripe.Event): Promise<void> {
+  const session = event.data.object as { customer?: string };
+  rows.set(String(session.customer), {
+    id: String(session.customer),
+    active: false,
+    lastEventCreated: event.created,
+  });
+}
+`,
+  );
+  expectScan(dir, []);
+});
+
+test("an inline upsert on checkout completion is its own line", () => {
+  const dir = copyFixture("guarded");
+  patch(
+    dir,
+    `    default:
+      break;`,
+    `    case "checkout.session.completed":
+      await db.upsert({ id: "sub" });
+      break;
+    default:
+      break;`,
+  );
+  expectScan(dir, ["checkout_writes"]);
+});
+
+test("calling the signature helper from an update is not a recreate", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gatefit-webhook-hmac-"));
+  const route = `import { constructEvent } from "./stripe";
+
+const seen = new Set<string>();
+
+export async function POST(req: Request): Promise<Response> {
+  const raw = await req.text();
+  const signature = req.headers.get("stripe-signature") ?? "";
+  const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+  const event = constructEvent(raw, signature, secret) as {
+    id: string;
+    type: string;
+    created: number;
+    data: { object: { id: string } };
+  };
+  if (seen.has(event.id)) return new Response("duplicate");
+  seen.add(event.id);
+  switch (event.type) {
+    case "customer.subscription.updated":
+      if (event.created < lastEventCreated) return new Response("stale");
+      constructEvent(raw, signature, secret);
+      break;
+    default:
+      break;
+  }
+  return new Response("ok");
+}
+`;
+  write(dir, "app/api/webhooks/stripe.ts", SYNC_STRIPE);
+  write(dir, "app/api/webhooks/route.ts", route);
+  expectScan(dir, [], "app/api/webhooks/route.ts");
+});
+
 test("handlers are reported in path order", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gatefit-webhook-order-"));
   const text = fs.readFileSync(path.join(guarded, handlerRel), "utf8");
@@ -527,6 +679,7 @@ test("docs page and onboarding mention the free read-only command", () => {
     assert.match(page, new RegExp(pkgVersion.replaceAll(".", "\\.")));
     assert.ok(page.includes(FINDING_LINES.dedupe));
     assert.ok(page.includes(FINDING_LINES.ordering));
+    assert.ok(page.includes(FINDING_LINES.checkout_writes));
     assert.doesNotMatch(page, CLAIM);
     assert.doesNotMatch(page, /\$19|coming soon|fixture goldens/i);
   }

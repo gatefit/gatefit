@@ -19,6 +19,8 @@ export const FINDING_LINES = {
     "possible status ignored on create: customer.subscription.created appears to grant access without reading the subscription status.",
   recreate_deleted:
     "possible update recreates a deleted row: customer.subscription.updated appears to insert a row when the stored subscription is missing.",
+  checkout_writes:
+    "possible checkout completion writes the row: checkout.session.completed appears to insert or update the subscription before invoice.paid.",
 } as const;
 
 export type FindingKind = keyof typeof FINDING_LINES;
@@ -29,6 +31,7 @@ const KIND_ORDER: readonly FindingKind[] = [
   "ordering",
   "status_on_create",
   "recreate_deleted",
+  "checkout_writes",
 ];
 
 const SOURCE_EXT = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
@@ -207,6 +210,79 @@ function switchCaseSpan(
   return { start, end: i };
 }
 
+/** A case with no statements falls through. The body is the next case that has statements. */
+function caseBodySpan(
+  code: string,
+  blank: string,
+  eventName: string,
+  hops = 0,
+): { start: number; end: number } | undefined {
+  if (hops > 6) return undefined;
+  const span = switchCaseSpan(code, blank, eventName);
+  if (!span) return undefined;
+  if (blank.slice(span.start, span.end).trim() !== "") return span;
+  const next = /^\s*case\s+["']([^"']+)["']/.exec(code.slice(span.end));
+  const name = next?.[1];
+  if (!name || name === eventName) return span;
+  return caseBodySpan(code, blank, name, hops + 1) ?? span;
+}
+
+const CALL_SKIP = new Set([
+  "if",
+  "for",
+  "while",
+  "switch",
+  "catch",
+  "function",
+  "return",
+  "await",
+  "async",
+  "new",
+  "typeof",
+  "case",
+  "do",
+  "else",
+]);
+
+function calledNames(slice: string): string[] {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  for (const match of slice.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) {
+    const name = match[1];
+    if (!name || CALL_SKIP.has(name) || seen.has(name)) continue;
+    seen.add(name);
+    names.push(name);
+  }
+  return names;
+}
+
+function functionBodies(blank: string): Map<string, string> {
+  const bodies = new Map<string, string>();
+  for (const fn of extractFunctions(blank)) {
+    if (!bodies.has(fn.name)) bodies.set(fn.name, blank.slice(fn.start, fn.end));
+  }
+  return bodies;
+}
+
+const NOT_A_WRITE = new Set([
+  "constructEvent",
+  "verifyHeader",
+  "verifyWebhookSignature",
+  "verifyStripeSignature",
+  "verifySignature",
+  "timingSafeEqual",
+  "createHmac",
+]);
+
+function calleeWrites(slice: string, bodies: Map<string, string>): boolean {
+  for (const name of calledNames(slice)) {
+    if (NOT_A_WRITE.has(name)) continue;
+    const body = bodies.get(name);
+    if (body && callsCreate(body)) return true;
+  }
+  return false;
+}
+
 function hasSignature(blank: string): boolean {
   if (/\bconstructEvent\s*\(/.test(blank)) return true;
   if (/\bverifyHeader\s*\(/.test(blank)) return true;
@@ -270,7 +346,7 @@ function statusIgnored(code: string, blank: string): boolean {
     if (!isCreateName(fn.name)) continue;
     bodies.push({ code: code.slice(fn.start, fn.end), blank: blank.slice(fn.start, fn.end) });
   }
-  const created = switchCaseSpan(code, blank, "customer.subscription.created");
+  const created = caseBodySpan(code, blank, "customer.subscription.created");
   if (created) {
     bodies.push({
       code: code.slice(created.start, created.end),
@@ -292,9 +368,31 @@ function updateRecreates(code: string, blank: string): boolean {
     if (!isUpdateName(fn.name)) continue;
     slices.push(blank.slice(fn.start, fn.end));
   }
-  const updated = switchCaseSpan(code, blank, "customer.subscription.updated");
+  const updated = caseBodySpan(code, blank, "customer.subscription.updated");
   if (updated) slices.push(blank.slice(updated.start, updated.end));
-  return slices.some((slice) => callsCreate(slice));
+  const bodies = functionBodies(blank);
+  return slices.some((slice) => callsCreate(slice) || calleeWrites(slice, bodies));
+}
+
+function checkoutWrites(code: string, blank: string): boolean {
+  const checkout = caseBodySpan(code, blank, "checkout.session.completed");
+  if (!checkout) return false;
+  const slice = blank.slice(checkout.start, checkout.end);
+  if (/\bupsert[A-Za-z0-9_]*\s*\(/.test(slice)) return true;
+  const created = caseBodySpan(code, blank, "customer.subscription.created");
+  const updated = caseBodySpan(code, blank, "customer.subscription.updated");
+  const shared = new Set(
+    [created, updated]
+      .filter((span): span is { start: number; end: number } => span !== undefined)
+      .flatMap((span) => calledNames(blank.slice(span.start, span.end))),
+  );
+  const bodies = functionBodies(blank);
+  for (const name of calledNames(slice)) {
+    if (!shared.has(name) || NOT_A_WRITE.has(name)) continue;
+    const body = bodies.get(name);
+    if (body && callsCreate(body)) return true;
+  }
+  return false;
 }
 
 function analyze(parts: string[]): FindingKind[] {
@@ -308,6 +406,7 @@ function analyze(parts: string[]): FindingKind[] {
   if (!hasOrdering(blank)) findings.push("ordering");
   if (statusIgnored(code, blank)) findings.push("status_on_create");
   if (updateRecreates(code, blank)) findings.push("recreate_deleted");
+  if (checkoutWrites(code, blank)) findings.push("checkout_writes");
   return findings;
 }
 
@@ -553,6 +652,7 @@ function lineFor(kind: FindingKind): string {
     case "ordering":
     case "status_on_create":
     case "recreate_deleted":
+    case "checkout_writes":
       return FINDING_LINES[kind];
     default: {
       const neverKind: never = kind;
