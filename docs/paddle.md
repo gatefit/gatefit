@@ -1,9 +1,9 @@
 # Paddle provider pack (GATEFIT-H28)
 
-The Paddle provider pack ships in 0.7.0 as `gatefit run --suite paddle` (`npx gatefit@0.9.0` or the installed package), under the same $49 one-time Gatefit Indie License:
+The Paddle provider pack ships in 0.7.0 as `gatefit run --suite paddle` (`npx gatefit@0.10.0` or the installed package), under the same $49 one-time Gatefit Indie License:
 
 ```bash
-npx gatefit@0.9.0 run --suite paddle --adapter ./gatefit/adapter.ts
+npx gatefit@0.10.0 run --suite paddle --adapter ./gatefit/adapter.ts
 ```
 
 The only price is the $49 one-time Gatefit Indie License (Polar). It unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. Paddle is a provider your app bills through; it is not how you buy Gatefit.

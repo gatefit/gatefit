@@ -6,7 +6,7 @@ This directory lives only in the gatefit repository. It is not a fork, and it do
 
 The public sample stores the Stripe customer id on a `customers` table and uses the Stripe subscription id as the primary key. `--schema` looks up one customer and does not invent a subscription id, so this example keeps `customer_id` on the subscription row. Gatefit does not add columns.
 
-The access check uses `gatefit run --schema` from a checkout of this repository. `--schema` and `check-my-webhook` are free since 0.9.0. npm `gatefit@0.9.0` is the current published package and includes those commands. Run them with `node bin/gatefit.js` from the checkout.
+The access check uses `gatefit run --schema` from a checkout of this repository. `--schema` and `check-my-webhook` are free since 0.9.0. npm `gatefit@0.10.0` is the current published package and includes those commands. Run them with `node bin/gatefit.js` from the checkout.
 
 The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. This example is on that free path. It does not read `GATEFIT_LICENSE_KEY`.
 

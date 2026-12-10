@@ -11,7 +11,7 @@ The Action is at the Gatefit repo root (`action.yml`). It wraps `gatefit run`. T
 - uses: actions/setup-node@v4
   with:
     node-version: "22"
-- uses: gatefit/gatefit@v0.9.0
+- uses: gatefit/gatefit@v0.10.0
   with:
     adapter: src/your-access-adapter.ts
 ```
@@ -19,12 +19,12 @@ The Action is at the Gatefit repo root (`action.yml`). It wraps `gatefit run`. T
 The nested path also works:
 
 ```yaml
-- uses: gatefit/gatefit/.github/actions/gatefit@v0.9.0
+- uses: gatefit/gatefit/.github/actions/gatefit@v0.10.0
   with:
     adapter: src/your-access-adapter.ts
 ```
 
-`adapter` is a path in **your** repo. The bundled access checks are the default suite: S1–S12 (17 goldens). npm `gatefit@0.9.0` is released and tag `v0.9.0` is cut. This repository is `0.9.0`. The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free.
+`adapter` is a path in **your** repo. The bundled access checks are the default suite: S1–S12 (17 goldens). npm `gatefit@0.10.0` is released and tag `v0.10.0` is cut. This repository is `0.10.0`. The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free.
 
 ## Rules
 

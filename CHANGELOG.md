@@ -4,6 +4,10 @@ All notable Gatefit changes are listed here. The version heading matches `packag
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
+0.10.0 adds `examples/subscription-sync` (#63) and fixes `check-my-webhook` paths on macOS, local `scripts/deploy-site.sh` dest creation and root-path refusal, and the npm 11.12+ `npm publish --dry-run` non-write check (#62). Living site pages pin this package version, with canonical URLs, `sitemap.xml`, and a robots Sitemap line (#61). The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. `--schema` and `check-my-webhook` stay free. This change does not publish the package and does not create the tag.
+
 ### Added
 
 - `examples/subscription-sync` maps a `subscriptions` table (`status`, `quantity`, period columns) and a webhook shaped like the Vercel / Supabase subscription sample. `check-my-webhook` follows a shared upsert through a fall-through case, and reports `checkout.session.completed` when that helper writes the row. A checkout case that only remembers a customer stays quiet. The signature helper is not treated as a row write.

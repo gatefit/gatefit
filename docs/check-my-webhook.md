@@ -2,7 +2,7 @@
 
 `gatefit check-my-webhook` reads a Stripe webhook handler and prints possible missing safeguards in plain words. It is free. It does not read `GATEFIT_LICENSE_KEY` and it does not call Polar. The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free.
 
-This command is free since 0.9.0. npm `gatefit@0.9.0` is the current published package. Run it from a checkout of this repository.
+This command is free since 0.9.0. npm `gatefit@0.10.0` is the current published package. Run it from a checkout of this repository.
 
 The command is read-only. It does not write to the repository. It does not use the network. It does not run the handler.
 

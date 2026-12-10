@@ -35,6 +35,7 @@ const MUST_STATE_SUITE = [
   "docs/publish.md",
   "docs/release-v0.8.0.md",
   "docs/release-v0.9.0.md",
+  "docs/release-v0.10.0.md",
   "site/README.md",
   "site/src/content/docs/action.md",
   "site/src/content/docs/goldens.md",

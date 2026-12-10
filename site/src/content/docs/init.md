@@ -3,7 +3,7 @@ title: gatefit init
 description: Create the Postgres code Gatefit needs for Drizzle, Prisma, Supabase, or plain pg, then run the free checks.
 ---
 
-`gatefit init` is included in npm `gatefit@0.9.0`. The path from install to the first result is [Onboarding](/onboarding/).
+`gatefit init` is included in npm `gatefit@0.10.0`. The path from install to the first result is [Onboarding](/onboarding/).
 
 `gatefit init` is free. It does not read a license key, does not call Polar, and makes no network request.
 
@@ -51,7 +51,7 @@ The generated adapter asserts the row in `gatefit_access`. HTTP 200 from Stripe 
 
 ## CI workflow
 
-`--print-workflow` and `--write-workflow` render a GitHub Actions job. It starts a throwaway Postgres service (trust auth, no password), runs `npm ci`, applies the migration with `psql`, and calls `uses: gatefit/gatefit@v0.9.0` with your adapter path. The job needs no stored secrets. Database setup is yours to adapt.
+`--print-workflow` and `--write-workflow` render a GitHub Actions job. It starts a throwaway Postgres service (trust auth, no password), runs `npm ci`, applies the migration with `psql`, and calls `uses: gatefit/gatefit@v0.10.0` with your adapter path. The job needs no stored secrets. Database setup is yours to adapt.
 
 ## Safety
 
