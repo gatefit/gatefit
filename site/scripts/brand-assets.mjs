@@ -1,7 +1,9 @@
 // GATEFIT-H27: render the committed brand SVGs in site/brand/ into site/public/.
 //   node scripts/brand-assets.mjs           write favicon.svg, favicon-32.png, favicon.ico,
 //                                           apple-touch-icon.png, og.png
-//   node scripts/brand-assets.mjs --check   re-render in memory, exit 1 if any file drifted
+//   node scripts/brand-assets.mjs --check   re-render in memory, exit 1 if any file drifted.
+//   A .png may differ by at most 16 pixels, each channel by at most 1. That is
+//   the darwin/linux libvips gap on og.png. A real SVG change still fails.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +41,43 @@ function ico(frames) {
 	return Buffer.concat([head, ...frames.map((f) => f.data)]);
 }
 
+// darwin and linux libvips disagree by a few edge pixels on the large card.
+const PNG_PIXEL_SLACK = 16;
+
+async function pngPixelDelta(committed, rendered) {
+	let left;
+	let right;
+	try {
+		[left, right] = await Promise.all([
+			sharp(committed).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
+			sharp(rendered).ensureAlpha().raw().toBuffer({ resolveWithObject: true }),
+		]);
+	} catch {
+		return null;
+	}
+	if (
+		left.info.width !== right.info.width ||
+		left.info.height !== right.info.height ||
+		left.info.channels !== right.info.channels ||
+		left.data.length !== right.data.length
+	) {
+		return null;
+	}
+	const channels = left.info.channels;
+	let changed = 0;
+	for (let i = 0; i < left.data.length; i += channels) {
+		let pixelChanged = false;
+		for (let c = 0; c < channels; c++) {
+			const delta = Math.abs(left.data[i + c] - right.data[i + c]);
+			if (delta > 1) return null;
+			if (delta === 1) pixelChanged = true;
+		}
+		if (pixelChanged) changed++;
+	}
+	if (changed > PNG_PIXEL_SLACK) return null;
+	return changed;
+}
+
 const favicon = brand('favicon.svg');
 const [f16, f32] = await Promise.all([png(favicon, 16), png(favicon, 32)]);
 const outputs = {
@@ -64,6 +103,13 @@ for (const [name, buf] of Object.entries(outputs)) {
 		cur = Buffer.alloc(0);
 	}
 	if (!cur.equals(buf)) {
+		const pixelDelta = name.endsWith('.png') ? await pngPixelDelta(cur, buf) : null;
+		if (pixelDelta !== null) {
+			if (pixelDelta > 0) {
+				console.log(`brand: public/${name} differs by ${pixelDelta} pixel(s) at channel delta 1; accepted`);
+			}
+			continue;
+		}
 		drift++;
 		console.error(`brand: public/${name} drifted (${cur.length} committed vs ${buf.length} rendered bytes); run npm run brand`);
 	}
