@@ -459,16 +459,19 @@ ok "tarball init (installed package, standalone typecheck, adapter loads and fai
 ok "npx from packed tarball"
 
 publish_log="$(mktemp)"
-# npm 12 contacts the registry during --dry-run and exits non-zero when this
-# version is already published. That refusal is not a registry write. npm 9–11
-# exit 0 for the same dry-run.
+# npm prints "(dry-run)" only after the registry version check. npm 11.12+
+# and npm 12 exit non-zero when this version is already published, before
+# that notice. The refusal is not a registry write. Older npm exits 0 and
+# prints "(dry-run)".
 if ! npm publish --dry-run --ignore-scripts >"$publish_log" 2>&1; then
   if ! grep -F -q "cannot publish over the previously published versions: ${pkg_ver}" "$publish_log"; then
     cat "$publish_log" >&2
     fail "npm publish --dry-run"
   fi
+elif ! grep -q '(dry-run)' "$publish_log"; then
+  cat "$publish_log" >&2
+  fail "npm publish --dry-run marker missing"
 fi
-grep -q '(dry-run)' "$publish_log" || fail "npm publish --dry-run marker missing"
 grep -q "gatefit@${pkg_ver}" "$publish_log" || fail "npm publish --dry-run package version mismatch"
 grep -q 'bin/gatefit.js' "$publish_log" || fail "npm publish --dry-run missing bin/gatefit.js"
 if grep -E '(^| )site/|(^| )worker/|(^|/)\.env' "$publish_log" >/dev/null; then
@@ -710,6 +713,17 @@ src_index="$ROOT/site/dist/index.html"
 [[ -f "$deploy_dest/index.html" ]] || fail "deploy-site local copy missing index.html"
 cmp "$src_index" "$deploy_dest/index.html" >/dev/null || fail "deploy-site local copy does not match index.html"
 assert_live_cta "$deploy_dest/index.html" "$POLAR_CHECKOUT_URL"
+# A dest that does not exist yet. macOS realpath has no -m; GNU realpath -m
+# canonicalizes that path. Both must create the directory and copy into it.
+missing_parent="/tmp/gatefit-deploy-new-$$"
+missing_dest="${missing_parent}/nested"
+rm -rf "$missing_parent"
+GATEFIT_SITE_DIST="$ROOT/site/dist" GATEFIT_DEPLOY_TARGET=local \
+  GATEFIT_DEPLOY_DEST="$missing_dest" \
+  bash scripts/deploy-site.sh || fail "deploy-site local copy to a dest that does not exist yet"
+[[ -f "$missing_dest/index.html" ]] || fail "deploy-site did not create a missing dest"
+cmp "$src_index" "$missing_dest/index.html" >/dev/null || fail "deploy-site missing dest copy does not match index.html"
+rm -rf "$missing_parent"
 ok "deploy-site local"
 
 echo "ci-local: PASS" >&2

@@ -10,7 +10,8 @@
 #   GATEFIT_SITE_DIST       Built static directory. Default: <repo>/site/dist
 #   GATEFIT_DEPLOY_TARGET   local | rsync | s3 | cloudflare
 #   GATEFIT_DEPLOY_DEST     Destination. Not used for cloudflare.
-#     local: absolute directory. Created if needed.
+#     local: absolute directory. Created if needed. /tmp, /var, /var/tmp,
+#       /etc, and the /private forms of those paths are refused.
 #     rsync: user@host:path (requires rsync). Replaces remote contents.
 #     s3:    s3://bucket/prefix (requires the aws CLI). Replaces prefix contents.
 #     cloudflare: npx wrangler@4 pages deploy dist --project-name gatefit
@@ -44,17 +45,64 @@ case "$TARGET" in
   *) fail "unknown GATEFIT_DEPLOY_TARGET: $TARGET (use local, rsync, s3, or cloudflare)" ;;
 esac
 
+# GNU realpath -m canonicalizes a dest that does not exist yet.
+# macOS realpath has no -m and exits before mkdir -p can create it.
+resolve_path() {
+  local input="$1"
+  if realpath -m / >/dev/null 2>&1; then
+    realpath -m "$input"
+    return
+  fi
+  command -v node >/dev/null 2>&1 || fail "node is required to resolve a local dest on this realpath"
+  node -e '
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const missing = [];
+    let cur = path.resolve(process.argv[1]);
+    while (true) {
+      try {
+        process.stdout.write(path.join(fs.realpathSync(cur), ...missing));
+        break;
+      } catch (err) {
+        if (err && err.code !== "ENOENT") throw err;
+        if (cur === path.dirname(cur)) {
+          process.stdout.write(cur);
+          break;
+        }
+        missing.unshift(path.basename(cur));
+        cur = path.dirname(cur);
+      }
+    }
+  ' "$input"
+}
+
+# macOS realpath maps /tmp, /var, /var/tmp, and /etc onto /private/*.
+# /private/tmp has two path segments, so a depth check on that form would
+# allow GATEFIT_DEPLOY_REPLACE=1 to rsync --delete the real /tmp.
+strip_private_prefix() {
+  local p="$1"
+  while [[ "$p" == */ && "$p" != "/" ]]; do
+    p="${p%/}"
+  done
+  case "$p" in
+    /private) printf '%s\n' / ;;
+    /private/*) printf '%s\n' "${p#/private}" ;;
+    *) printf '%s\n' "$p" ;;
+  esac
+}
+
 assert_safe_local_dest() {
   local dest_real="$1"
-  local repo_real segments
+  local judged repo_real segments
   [[ "$dest_real" == /* ]] || fail "local dest must be absolute: $DEST"
-  [[ "$dest_real" != "/" ]] || fail "refusing dest /"
+  judged="$(strip_private_prefix "$dest_real")"
+  [[ "$judged" != "/" ]] || fail "refusing dest /"
   repo_real="$(realpath "$ROOT")"
-  [[ "$dest_real" != "$repo_real" ]] || fail "refusing repo root as dest"
+  [[ "$dest_real" != "$repo_real" && "$judged" != "$repo_real" ]] || fail "refusing repo root as dest"
   case "$repo_real" in
-    "$dest_real"|"$dest_real"/*) fail "refusing dest that contains the repo" ;;
+    "$dest_real"|"$dest_real"/*|"$judged"|"$judged"/*) fail "refusing dest that contains the repo" ;;
   esac
-  case "$dest_real" in
+  case "$judged" in
     /bin|/bin/*|/sbin|/sbin/*|/usr|/usr/*|/etc|/etc/*|/lib|/lib/*|/lib64|/lib64/*|/boot|/boot/*|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*|/root|/root/*)
       fail "refusing system dest: $dest_real"
       ;;
@@ -62,18 +110,21 @@ assert_safe_local_dest() {
       fail "refusing shallow dest: $dest_real"
       ;;
   esac
-  if [[ -n "${HOME:-}" && "$dest_real" == "$HOME" ]]; then
+  if [[ -n "${HOME:-}" && ( "$dest_real" == "$HOME" || "$judged" == "$HOME" ) ]]; then
     fail "refusing home directory as dest"
   fi
-  if [[ "$dest_real" =~ ^/home/[^/]+$ || "$dest_real" =~ ^/Users/[^/]+$ ]]; then
+  if [[ "$dest_real" =~ ^/home/[^/]+$ || "$dest_real" =~ ^/Users/[^/]+$ || "$judged" =~ ^/home/[^/]+$ || "$judged" =~ ^/Users/[^/]+$ ]]; then
     fail "refusing a home directory as dest"
   fi
-  segments="$(awk -F/ '{print NF-1}' <<<"$dest_real")"
+  segments="$(awk -F/ '{print NF-1}' <<<"$judged")"
   [[ "$segments" -ge 2 ]] || fail "refusing shallow dest: $dest_real"
 }
 
 if [[ "$TARGET" == "local" ]]; then
-  DEST="$(realpath -m "$DEST")"
+  if [[ "$DEST" == /* ]]; then
+    assert_safe_local_dest "$DEST"
+  fi
+  DEST="$(resolve_path "$DEST")"
   assert_safe_local_dest "$DEST"
 fi
 
