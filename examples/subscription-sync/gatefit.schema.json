@@ -1,0 +1,15 @@
+{
+  "dialect": "sqlite",
+  "database": "subscription.sqlite",
+  "time": "unix-seconds",
+  "table": "subscriptions",
+  "columns": {
+    "customerId": "customer_id",
+    "plan": "price_id",
+    "status": "status",
+    "start": "current_period_start",
+    "periodEnd": "current_period_end",
+    "cancelAt": "cancel_at",
+    "seats": "quantity"
+  }
+}

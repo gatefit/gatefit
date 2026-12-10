@@ -82,3 +82,5 @@ gatefit: finding: these access fields are not mapped and are kept in memory for 
 S1–S12 (17 goldens) still run. Those fields are not in the table. A new process reads `locked` and `plan` from the row and does not see seats or features. Map `seats` and `features` when you want them stored.
 
 A table shaped like the boxyhq/saas-starter-kit Prisma `Subscription` model (`id`, `customerId`, `priceId`, `active`, `startDate`, `endDate`, `cancelAt`) runs S1–S12 (17 goldens) with no schema change. The sample files are `tests/fixtures/saas-starter/subscription.sql` and `tests/fixtures/saas-starter/schema.json` in the repository.
+
+`examples/subscription-sync` maps `customer_id`, `status`, `price_id`, `quantity`, `current_period_start`, `current_period_end`, and `cancel_at`. Time is unix seconds. `quantity` is seats. Features are not a column. Running S1–S12 (17 goldens) does not add columns.

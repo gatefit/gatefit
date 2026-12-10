@@ -94,3 +94,7 @@ S1–S12 (17 goldens) still run. Those fields are not in the table. A new proces
 ## Starter-kit shape
 
 `tests/fixtures/saas-starter/subscription.sql` is the boxyhq/saas-starter-kit Prisma `Subscription` shape: `id`, `customerId`, `priceId`, `active`, `startDate`, `endDate`, `cancelAt`. `tests/fixtures/saas-starter/schema.json` maps those columns. Running S1–S12 (17 goldens) against that table does not change its columns or indexes.
+
+## Subscription sync shape
+
+`examples/subscription-sync` maps a `subscriptions` table: `customer_id`, `status`, `price_id`, `quantity`, `current_period_start`, `current_period_end`, `cancel_at`. Time is unix seconds. `status` is paid only for `active`. `quantity` is seats. Features are not a column, so that finding names features only. The public sample keeps the Stripe customer id on another table. This example stores it on the subscription row so one table can be mapped. Running S1–S12 (17 goldens) does not add columns.

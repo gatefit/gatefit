@@ -4,6 +4,10 @@ All notable Gatefit changes are listed here. The version heading matches `packag
 
 ## [Unreleased]
 
+### Added
+
+- `examples/subscription-sync` maps a `subscriptions` table (`status`, `quantity`, period columns) and a webhook shaped like the Vercel / Supabase subscription sample. `check-my-webhook` follows a shared upsert through a fall-through case, and reports `checkout.session.completed` when that helper writes the row. A checkout case that only remembers a customer stays quiet. The signature helper is not treated as a row write.
+
 ### Fixed
 
 - `check-my-webhook` prints paths from the real scan root. On macOS, `path.resolve` leaves a `/var` prefix while the walk records `/private/var`, so every file was a `../` climb.
