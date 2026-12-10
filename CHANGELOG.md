@@ -4,6 +4,13 @@ All notable Gatefit changes are listed here. The version heading matches `packag
 
 ## [Unreleased]
 
+### Fixed
+
+- `check-my-webhook` prints paths from the real scan root. On macOS, `path.resolve` leaves a `/var` prefix while the walk records `/private/var`, so every file was a `../` climb.
+- `scripts/deploy-site.sh` creates a local dest that does not exist yet when `realpath` has no `-m`.
+- `scripts/deploy-site.sh` refuses `/tmp`, `/var`, `/var/tmp`, `/etc`, and the macOS `/private` forms of those paths, including when `GATEFIT_DEPLOY_REPLACE=1`. A nested directory such as `/tmp/gatefit-deploy-*/nested` is still allowed.
+- `./ci-local.sh` treats an npm 11.12+ refusal of an already-published version during `npm publish --dry-run` as a non-write. The `(dry-run)` marker is required when that command exits 0.
+
 ## [0.9.0] - 2026-11-29
 
 0.9.0 adds `gatefit run --schema` (#57), `gatefit check-my-webhook` (#58), and the Prisma starter example (#59). The example pins Prisma 6.12.0. That is the newest stable Prisma release whose `npm audit --audit-level=high` reports no high or critical advisories. Prisma 6.13.0 through 7.10.1 still pull `effect` <= 3.22.0 (GHSA-7589-6fvf-x4pw). 6.19.3 also pulls `deepmerge-ts` < 8 (GHSA-ggr8-5vv4-36mx). `--schema` and `check-my-webhook` are free since 0.9.0. The $49 one-time Gatefit Indie License unlocks only chaos mode and the Polar and Paddle packs. The core, Phase 2, and S1–S12 (17 goldens) stay free. This change does not publish the package and does not create the tag.
@@ -15,12 +22,6 @@ All notable Gatefit changes are listed here. The version heading matches `packag
 - `examples/prisma-starter` is a sqlite `Subscription` model shaped like the boxyhq/saas-starter-kit table, plus a webhook handler. The example runs all 17 goldens via `--schema` and the scan reports the four expected possible gaps. Prisma is 6.12.0. (#59)
 - Site: `/contact` lists GitHub Issues, @gatefitio on X, dev@gatefit.io, and the Polar Checkout Link for $49 Indie License questions. The header or nav and the footer link to it, including `/status` and the docs.
 - Onboarding: `docs/onboarding.md` and the Onboarding docs page. Install the published package, run `gatefit init`, connect an access table, use a Stripe test-mode key, and read the first free-suite result.
-
-### Fixed
-
-- `check-my-webhook` prints paths from the real scan root. On macOS, `path.resolve` leaves a `/var` prefix while the walk records `/private/var`, so every file was a `../` climb.
-- `scripts/deploy-site.sh` creates a local dest that does not exist yet when `realpath` has no `-m`.
-- `./ci-local.sh` treats an npm 11.12+ refusal of an already-published version during `npm publish --dry-run` as a non-write. The `(dry-run)` marker is required when that command exits 0.
 
 ## [0.8.0] - 2026-11-08
 
