@@ -16,6 +16,12 @@ All notable Gatefit changes are listed here. The version heading matches `packag
 - Site: `/contact` lists GitHub Issues, @gatefitio on X, dev@gatefit.io, and the Polar Checkout Link for $49 Indie License questions. The header or nav and the footer link to it, including `/status` and the docs.
 - Onboarding: `docs/onboarding.md` and the Onboarding docs page. Install the published package, run `gatefit init`, connect an access table, use a Stripe test-mode key, and read the first free-suite result.
 
+### Fixed
+
+- `check-my-webhook` prints paths from the real scan root. On macOS, `path.resolve` leaves a `/var` prefix while the walk records `/private/var`, so every file was a `../` climb.
+- `scripts/deploy-site.sh` creates a local dest that does not exist yet when `realpath` has no `-m`.
+- `./ci-local.sh` treats an npm 11.12+ refusal of an already-published version during `npm publish --dry-run` as a non-write. The `(dry-run)` marker is required when that command exits 0.
+
 ## [0.8.0] - 2026-11-08
 
 0.8.0 adds free S10–S12 goldens (`trial_end_pause_resume_waits_for_paid`, `smart_retries_unpaid_then_paid_recovers`, `pause_collection_keeps_access_all_behaviors`), copies Stripe `pause_collection.behavior` onto billing events, keeps a chaos replay on the first `created` of a repeated event id, and ships the gatefit.io homepage redesign. The collector Worker deployed on 2026-11-08 from main `70faa3e` (version `ffb08bff`) accepts the S10–S12 suite ids and applies the `FUTURE_SKEW_MS` guard. Tag `v0.8.0` was cut and `gatefit@0.8.0` was published after that commit.

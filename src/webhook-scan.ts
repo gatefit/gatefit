@@ -489,13 +489,16 @@ export function scanWebhookTree(rootInput: string): ScanReport {
   const truncated = { value: false };
   let displayRoot = resolved;
   if (rootStat.isDirectory()) {
-    displayRoot = resolved;
     let rootReal: string;
     try {
       rootReal = fs.realpathSync(resolved);
     } catch {
       return { ok: false, reason: "not_found", path: resolved };
     }
+    // walk() records children on the real path. path.resolve leaves a symlink
+    // prefix in place (/var -> /private/var), so the report root has to be
+    // the real path too. Otherwise every file is printed with a ../ climb.
+    displayRoot = rootReal;
     walk(resolved, rootReal, files, truncated, new Set(), new Set());
   } else if (rootStat.isFile()) {
     displayRoot = path.dirname(resolved);

@@ -44,6 +44,37 @@ case "$TARGET" in
   *) fail "unknown GATEFIT_DEPLOY_TARGET: $TARGET (use local, rsync, s3, or cloudflare)" ;;
 esac
 
+# GNU realpath -m canonicalizes a dest that does not exist yet.
+# macOS realpath has no -m and exits before mkdir -p can create it.
+resolve_path() {
+  local input="$1"
+  if realpath -m / >/dev/null 2>&1; then
+    realpath -m "$input"
+    return
+  fi
+  command -v node >/dev/null 2>&1 || fail "node is required to resolve a local dest on this realpath"
+  node -e '
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const missing = [];
+    let cur = path.resolve(process.argv[1]);
+    while (true) {
+      try {
+        process.stdout.write(path.join(fs.realpathSync(cur), ...missing));
+        break;
+      } catch (err) {
+        if (err && err.code !== "ENOENT") throw err;
+        if (cur === path.dirname(cur)) {
+          process.stdout.write(cur);
+          break;
+        }
+        missing.unshift(path.basename(cur));
+        cur = path.dirname(cur);
+      }
+    }
+  ' "$input"
+}
+
 assert_safe_local_dest() {
   local dest_real="$1"
   local repo_real segments
@@ -73,7 +104,7 @@ assert_safe_local_dest() {
 }
 
 if [[ "$TARGET" == "local" ]]; then
-  DEST="$(realpath -m "$DEST")"
+  DEST="$(resolve_path "$DEST")"
   assert_safe_local_dest "$DEST"
 fi
 
